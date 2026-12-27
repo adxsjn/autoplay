@@ -1,0 +1,2 @@
+# autoplay
+Autoplay any video
