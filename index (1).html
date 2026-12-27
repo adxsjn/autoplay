@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Watch</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #player { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  #start {
+    position: fixed; inset: 0; z-index: 2; width: 100%; border: 0; cursor: pointer;
+    background: rgba(0,0,0,.6); color: #fff; font: 600 1.5rem system-ui, sans-serif;
+  }
+</style>
+</head>
+<body>
+<div id="player"></div>
+<button id="start" disabled>Loading…</button>
+
+<script>
+  // PASTE YOUR YOUTUBE LINK HERE
+  const VIDEO_LINK = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+
+  const match = VIDEO_LINK.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/);
+  const btn = document.getElementById("start");
+  let player;
+
+  function onYouTubeIframeAPIReady() {
+    player = new YT.Player("player", {
+      videoId: match[1],
+      playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+      events: {
+        onReady: () => {
+          player.mute();          // muted autoplay is allowed
+          player.playVideo();
+          btn.disabled = false;
+          btn.textContent = "Tap to watch with sound";
+        }
+      }
+    });
+  }
+
+  btn.addEventListener("click", () => {
+    player.unMute();
+    player.setVolume(100);
+    player.seekTo(0);
+    player.playVideo();
+    const page = document.documentElement;
+    if (page.requestFullscreen) page.requestFullscreen().catch(() => {});
+    else if (page.webkitRequestFullscreen) page.webkitRequestFullscreen();
+    btn.remove();
+  });
+
+  if (!match) btn.textContent = "Check the YouTube link in the code";
+</script>
+<script src="https://www.youtube.com/iframe_api"></script>
+</body>
+</html>
